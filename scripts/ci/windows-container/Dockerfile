@@ -24,4 +24,4 @@ RUN pnpm install --frozen-lockfile --ignore-scripts; if ($LASTEXITCODE -ne 0) { 
     icacls C:\pnpm /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null; `
     icacls C:\npm-cache /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null
 USER ContainerUser
-CMD ["pnpm", "run", "test:engineering"]
+CMD ["C:\\Tools\\node\\pnpm.cmd", "run", "test:engineering"]
