@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - if: github.run_attempt == '1'
         shell: pwsh
-        run: ./scripts/ci/windows-container/Initialize-ColdDocker.ps1 -ExpectedBaseImage $env:SERVERCORE_IMAGE
+        run: ./scripts/ci/windows-container/Initialize-ColdDocker.ps1 -BaseImage $env:SERVERCORE_IMAGE
       - name: Build pinned Node 24 / pnpm image
         shell: pwsh
         run: docker build --no-cache --pull --tag zcode-windows-engineering --file scripts/ci/windows-container/Dockerfile .
