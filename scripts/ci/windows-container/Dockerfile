@@ -19,7 +19,7 @@ RUN corepack enable; corepack prepare pnpm@10.33.2 --activate; node --version; p
 WORKDIR C:\src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY . .
-RUN pnpm install --frozen-lockfile; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
+RUN pnpm install --frozen-lockfile --ignore-scripts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
     icacls C:\src /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null; `
     icacls C:\pnpm /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null; `
     icacls C:\npm-cache /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null
