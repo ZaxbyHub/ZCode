@@ -21,6 +21,12 @@ jobs:
       SERVERCORE_IMAGE: mcr.microsoft.com/windows/servercore:ltsc2022@sha256:0b20e2a69f6596cccca3921b52c6d7c3590fe462885b33c9b2e65f5205357764
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start local Docker service
+        shell: pwsh
+        run: |
+          $service = Get-Service -Name docker -ErrorAction Stop
+          if ($service.Status -ne 'Running') { Start-Service -Name docker -ErrorAction Stop }
+          $service.WaitForStatus('Running', [TimeSpan]::FromSeconds(30))
       - if: github.run_attempt == '1'
         shell: pwsh
         run: ./scripts/ci/windows-container/Initialize-ColdDocker.ps1 -BaseImage $env:SERVERCORE_IMAGE
