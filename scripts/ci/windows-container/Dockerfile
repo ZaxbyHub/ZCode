@@ -13,7 +13,7 @@ RUN New-Item -ItemType Directory -Force C:\Tools,C:\src,C:\pnpm,C:\npm-cache | O
     Invoke-WebRequest -UseBasicParsing $env:MINGIT_URL -OutFile C:\Tools\mingit.zip; `
     if ((Get-FileHash C:\Tools\mingit.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:MINGIT_SHA256) { throw 'MinGit digest mismatch' }; `
     Expand-Archive C:\Tools\mingit.zip C:\Tools\MinGit; Remove-Item C:\Tools\node.zip,C:\Tools\mingit.zip
-RUN setx /M PATH "C:\pnpm;C:\Tools\node;C:\Tools\MinGit\cmd;C:\Tools\MinGit\usr\bin;$env:PATH" | Out-Null; `
+RUN $containerPath = 'C:\pnpm;C:\Tools\node;C:\Tools\MinGit\cmd;C:\Tools\MinGit\usr\bin;' + $env:PATH; setx /M PATH $containerPath | Out-Null; `
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 RUN corepack enable; corepack prepare pnpm@10.33.2 --activate; node --version; pnpm --version
 WORKDIR C:\src
