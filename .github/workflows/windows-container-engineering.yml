@@ -1,0 +1,78 @@
+name: Windows container engineering CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-container-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  engineering:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    env:
+      SERVERCORE_IMAGE: mcr.microsoft.com/windows/servercore:ltsc2022@sha256:0b20e2a69f6596cccca3921b52c6d7c3590fe462885b33c9b2e65f5205357764
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: github.run_attempt == '1'
+        shell: pwsh
+        run: ./scripts/ci/windows-container/Initialize-ColdDocker.ps1 -ExpectedBaseImage $env:SERVERCORE_IMAGE
+      - name: Build pinned Node 24 / pnpm image
+        shell: pwsh
+        run: docker build --no-cache --pull --tag zcode-windows-engineering --file scripts/ci/windows-container/Dockerfile .
+      - name: Verify toolchain and non-admin identity
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering node scripts/assert-node-version.mjs
+      - name: Engineering unit suite
+        shell: pwsh
+        run: |
+          docker run --name zcode-engineering zcode-windows-engineering pnpm run test:engineering -- --reporter=default --reporter=junit --outputFile=C:\src\engineering-junit.xml
+          $nativeExit = $LASTEXITCODE
+          docker cp zcode-engineering:C:\src\engineering-junit.xml engineering-junit.xml
+          docker rm zcode-engineering | Out-Null
+          exit $nativeExit
+      - name: Architecture governance suite
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run test:architecture
+      - name: Engineering tools suite
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run test:engineering-tools
+      - name: Git invocation suite
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run test:git-invocation
+      - name: Worktree lifecycle suite
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run test:worktree-lifecycle
+      - name: Database schema contract
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run db:schema:check
+      - name: Lint
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run lint
+      - name: Format check
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run fmt:check
+      - name: Typecheck
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run typecheck
+      - name: E2E target guard
+        shell: pwsh
+        run: docker run --rm zcode-windows-engineering pnpm run check:e2e-remote-targets
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zcode-windows-engineering-receipt
+          path: engineering-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Desktop Electron/WebDriver E2E is a GUI surface, not part of this headless
+  # Server Core engineering lane. It must have its own Windows desktop evidence;
+  # this workflow never counts an unexecuted E2E suite as container-qualified.
