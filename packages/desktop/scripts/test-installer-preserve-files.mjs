@@ -45,6 +45,10 @@ async function verifyStandaloneUninstall({ makensisPath, nsisDir, nsisResourcesD
   // 真宏会写 $R9；用独立变量模拟 --updated 会掩盖卸载器对寄存器的错误依赖。
   script.flags(["updated"]);
   writeFileSync(updatedFlagInclude, script.build(), "utf8");
+  // makensis emits warnings to STDOUT while "warning treated as error" (the
+  // /WX failure line) goes to stderr; execFileSync only embeds stderr in the
+  // thrown error, which hides WHICH warning tripped /WX. Capture both.
+  try {
   execFileSync(
     makensisPath,
     [
@@ -65,6 +69,12 @@ async function verifyStandaloneUninstall({ makensisPath, nsisDir, nsisResourcesD
     ],
     { cwd: workspaceDir, encoding: "utf8" },
   );
+  } catch (error) {
+    if (error.stdout) {
+      error.message += `\nmakensis stdout (the tripping warning is in here):\n${error.stdout}`;
+    }
+    throw error;
+  }
   execFileSync(generator, ["/S"], { timeout: 15_000 });
 
   const manifest = ".zcode-install-manifest";
