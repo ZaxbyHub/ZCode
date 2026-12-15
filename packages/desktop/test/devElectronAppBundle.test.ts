@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, readlink, rm, mkdir, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readlink, rm, mkdir, symlink, writeFile , utimes} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -208,6 +208,12 @@ describe("dev Electron app bundle", () => {
       arch: "arm64",
     });
     await writeFile(join(sourceMacOS, "Electron"), "source-v2", "utf8");
+    // Same-length rewrite: mtime granularity on Windows containers (and some
+    // Linux filesystems) can assign the SAME mtimeMs to both writes, which
+    // the size+mtime change detector correctly reads as "unchanged". Force a
+    // distinct mtime so the fixture expresses an actual detected change.
+    const bumped = new Date(Date.now() + 2000);
+    await utimes(join(sourceMacOS, "Electron"), bumped, bumped);
 
     await prepareDevElectronAppBundle({
       signApp,
