@@ -32,18 +32,28 @@ jobs:
         run: ./scripts/ci/windows-container/Initialize-ColdDocker.ps1 -BaseImage $env:SERVERCORE_IMAGE
       - name: Build pinned Node 24 / pnpm image
         shell: pwsh
-        run: docker build --isolation process --no-cache --pull --tag zcode-windows-engineering --file scripts/ci/windows-container/Dockerfile .
+        run: |
+          $ctx = Join-Path $env:RUNNER_TEMP 'zcode-ci-context'
+          if (Test-Path $ctx) { Remove-Item -Recurse -Force $ctx }
+          robocopy . $ctx /E /XD .git node_modules .turbo .cache dogfood-output /XF .dockerignore *.log /NFL /NDL /NJH /NJS /NP
+          if ($LASTEXITCODE -ge 8) { exit 1 }
+          docker build --isolation process --no-cache --pull --tag zcode-windows-engineering --file scripts/ci/windows-container/Dockerfile $ctx
       - name: Verify toolchain and non-admin identity
         shell: pwsh
         run: docker run --rm --isolation process zcode-windows-engineering node scripts/assert-node-version.mjs
       - name: Engineering unit suite
         shell: pwsh
         run: |
-          docker run --isolation process --name zcode-engineering zcode-windows-engineering C:\\Tools\\node\\pnpm.cmd run test:engineering -- --reporter=default --reporter=junit --outputFile=C:\src\engineering-junit.xml
+          docker run --isolation process --name zcode-engineering zcode-windows-engineering C:\\Tools\\node\\pnpm.cmd run test:engineering -- --reporter=default --reporter=junit --outputFile=C:/src/engineering-junit.xml
           $nativeExit = $LASTEXITCODE
-          docker cp zcode-engineering:C:\src\engineering-junit.xml engineering-junit.xml
+          docker cp zcode-engineering:C:/src/engineering-junit.xml engineering-junit.xml
           docker rm zcode-engineering | Out-Null
-          exit $nativeExit
+          if ($nativeExit -ne 0) { exit $nativeExit }
+          if (-not (Test-Path engineering-junit.xml)) { throw 'engineering junit receipt missing on a green run' }
+          [xml]$x = Get-Content engineering-junit.xml
+          $tot = [int]$x.testsuites.tests
+          Write-Host "engineering_total=$tot floor=1100"
+          if ($tot -lt 1100) { throw "test count floor violated: $tot < 1100" }
       - name: Architecture governance suite
         shell: pwsh
         run: docker run --rm --isolation process zcode-windows-engineering C:\\Tools\\node\\pnpm.cmd run test:architecture

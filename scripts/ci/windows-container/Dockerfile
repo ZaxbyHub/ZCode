@@ -40,6 +40,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts; if ($LASTEXITCODE -ne 0) { 
     C:\Tools\node\npm.cmd rebuild @electron-internal/extract-zip --prefix .; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
     C:\Tools\node\node.exe node_modules\electron\install.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
     pnpm run build:bootstrap; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
+    pnpm --filter "@zcode/contracts" run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
     icacls C:\src /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null; `
     icacls C:\pnpm /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null; `
     icacls C:\npm-cache /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null
