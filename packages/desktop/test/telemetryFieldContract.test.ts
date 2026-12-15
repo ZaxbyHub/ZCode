@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { devNull, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, test } from "vitest";
@@ -16,13 +16,17 @@ afterEach(async () => {
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "telemetry-fields-"));
   roots.push(root);
+  await writeFile(join(root, ".gitconfig-global"), "");
   const git = (...args: string[]) =>
     exec("git", args, {
       cwd: root,
       env: {
         ...process.env,
         GIT_CONFIG_NOSYSTEM: "1",
-        GIT_CONFIG_GLOBAL: devNull,
+        // Portable global config: a literal "nul" resolves against the sandbox
+        // cwd in Server Core containers (\\.\nul access error), so use an
+        // absolute empty file at the same isolation guarantee.
+        GIT_CONFIG_GLOBAL: join(root, ".gitconfig-global"),
         GIT_AUTHOR_NAME: "Test",
         GIT_AUTHOR_EMAIL: "test@example.com",
         GIT_COMMITTER_NAME: "Test",
