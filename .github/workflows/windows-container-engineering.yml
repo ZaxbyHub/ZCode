@@ -36,6 +36,17 @@ jobs:
       - if: github.run_attempt == '1'
         shell: pwsh
         run: ./scripts/ci/windows-container/Initialize-ColdDocker.ps1 -BaseImage $env:SERVERCORE_IMAGE
+      - name: Stage the generated process-helper define
+        shell: pwsh
+        run: |
+          # electron-builder's afterPack hook emits this define file during a
+          # real build; the container lane does not run electron-builder, and
+          # installer.nsh !includes it /NONFALLY - makensis still warns (7000),
+          # and the PreserveFiles test compiles with /WX. Stage the same
+          # define shape the afterPack hook writes so the include resolves.
+          $gen = 'packages/desktop/build/generated'
+          New-Item -ItemType Directory -Force $gen | Out-Null
+          Set-Content -Path (Join-Path $gen 'zcode-process-helper-x64.nsh') -Value '!define ZCODE_INSTALLER_PROCESS_HELPER "C:\src\packages\desktop\process-helper-staged.exe"' -Encoding ASCII
       - name: Build pinned Node 24 / pnpm image
         shell: pwsh
         run: |
