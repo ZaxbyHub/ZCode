@@ -44,7 +44,7 @@ jobs:
       - name: Engineering unit suite
         shell: pwsh
         run: |
-          docker run --isolation process --name zcode-engineering zcode-windows-engineering C:\\Tools\\node\\pnpm.cmd run test:engineering -- --reporter=default --reporter=junit --outputFile=C:/src/engineering-junit.xml
+          docker run --isolation process --name zcode-engineering zcode-windows-engineering C:\\Tools\\node\\pnpm.cmd exec vitest run --project engineering --reporter=default --reporter=junit --outputFile=C:/src/engineering-junit.xml
           $nativeExit = $LASTEXITCODE
           docker cp zcode-engineering:C:/src/engineering-junit.xml engineering-junit.xml
           docker rm zcode-engineering | Out-Null
