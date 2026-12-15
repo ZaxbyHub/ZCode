@@ -30,6 +30,11 @@ const REMOTE_TMP_ASSERTION_SOURCES = new Set([
   "conversation-session/remote/installation/conversation-session-r3-install-environment.test.ts",
   // 数字 UID 的 HOME/workdir 位于被测 Docker 容器；不是 Desktop 宿主上的 runtime 文件。
   "conversation-session/remote/connection/conversation-session-r3-docker-transport.test.ts",
+  // BU-E2E-029 stub: the mocked GetChromeExtensionBridgeStatus handler returns
+  // "/tmp/zcode-e2e/browser-extension" as a fake extensionDirectory VALUE; the
+  // string is never used as a filesystem path (nothing is written or read), so
+  // it is not a Desktop E2E runtime path landing in the host system /tmp.
+  "browser/settings/manual-review/pending/browser-default-browser-setting.test.ts",
   // 修复原因：以下用例在 10-27 / 11-03 合入时未登记豁免，守卫在 staging 上已失败。
   // 被测 SSH/Docker 容器内的 /tmp：私有 tmp 挂载、探针夹具、采样/kill 日志、鉴权计数与安装包。
   "conversation-session/remote/installation/conversation-session-r3-daemon-service-fallback.test.ts",
