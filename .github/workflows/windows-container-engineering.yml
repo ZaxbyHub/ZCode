@@ -51,7 +51,8 @@ jobs:
           if ($nativeExit -ne 0) { exit $nativeExit }
           if (-not (Test-Path engineering-junit.xml)) { throw 'engineering junit receipt missing on a green run' }
           [xml]$x = Get-Content engineering-junit.xml
-          $tot = [int]$x.testsuites.tests
+          $tot = [int]($x.DocumentElement.GetAttribute('tests'))
+          if ($tot -eq 0) { foreach ($s in $x.SelectNodes('//testsuite')) { $tot += [int]($s.GetAttribute('tests')) } }
           Write-Host "engineering_total=$tot floor=1100"
           if ($tot -lt 1100) { throw "test count floor violated: $tot < 1100" }
       - name: Architecture governance suite
