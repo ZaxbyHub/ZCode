@@ -20,6 +20,12 @@ jobs:
     env:
       SERVERCORE_IMAGE: mcr.microsoft.com/windows/servercore:ltsc2022@sha256:0b20e2a69f6596cccca3921b52c6d7c3590fe462885b33c9b2e65f5205357764
     steps:
+      # Byte-faithful checkout: Windows autocrlf=true smudges LF->CRLF, which
+      # breaks every byte/hash assertion over runtime assets (gen-ui pinned
+      # hashes, fixture-byte-equality suites). The container must test the
+      # committed bytes, not a line-ending-normalized variant of them.
+      - run: git config --global core.autocrlf false
+        shell: pwsh
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Start local Docker service
         shell: pwsh
