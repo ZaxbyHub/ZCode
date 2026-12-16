@@ -36,7 +36,7 @@ RUN corepack enable; corepack prepare pnpm@10.33.2 --activate; node --version; p
 WORKDIR C:\src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY . .
-RUN pnpm install --frozen-lockfile --ignore-scripts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
+RUN pnpm config set package-import-method copy --global; pnpm install --frozen-lockfile --ignore-scripts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
     C:\Tools\node\npm.cmd rebuild @electron-internal/extract-zip --prefix .; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
     C:\Tools\node\node.exe node_modules\electron\install.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
     pnpm run build:bootstrap; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
