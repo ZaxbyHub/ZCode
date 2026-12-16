@@ -47,6 +47,10 @@ jobs:
           $gen = 'packages/desktop/build/generated'
           New-Item -ItemType Directory -Force $gen | Out-Null
           Set-Content -Path (Join-Path $gen 'zcode-process-helper-x64.nsh') -Value '!define ZCODE_INSTALLER_PROCESS_HELPER "C:\src\packages\desktop\process-helper-staged.exe"' -Encoding ASCII
+          # The macro File's the helper exe: the path must EXIST for makensis.
+          # The real helper is a build artifact; a placeholder satisfies the
+          # compile-time File while the test never executes its logic.
+          [IO.File]::WriteAllBytes('packages/desktop/process-helper-staged.exe', [byte[]](0x4D,0x5A,0x90,0x00))
       - name: Build pinned Node 24 / pnpm image
         shell: pwsh
         run: |
