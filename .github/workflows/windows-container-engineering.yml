@@ -52,9 +52,10 @@ jobs:
           # compile-time File while the test never executes its logic.
           # A minimal real PE that exits 0 (the macro branches on the helper's
           # exit code and expects it to succeed when no process holds the dir).
-          Add-Type -TypeDefinition @'
-public static class NoopHelper { public static int Main(string[] args) { return 0; } }
-'@ -OutputAssembly 'packages/desktop/process-helper-staged.exe' -OutputType ConsoleApplication
+          $noop = @'
+          public static class NoopHelper { public static int Main(string[] args) { return 0; } }
+          '@
+          Add-Type -TypeDefinition $noop -OutputAssembly 'packages/desktop/process-helper-staged.exe' -OutputType ConsoleApplication
           # The preserve-files fixture script also File's the helper at its
           # production path; stage a placeholder there too (the real helper
           # is a build artifact). The macro's !error still proves the
