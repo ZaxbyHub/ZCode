@@ -43,6 +43,7 @@ RUN pnpm config set package-import-method copy --global; pnpm install --frozen-l
     pnpm --filter "@zcode/contracts" run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; `
     icacls C:\src /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null; `
     icacls C:\pnpm /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null; `
-    icacls C:\npm-cache /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null
+    icacls C:\npm-cache /grant '*S-1-5-93-2-2:(OI)(CI)M' /T /C | Out-Null; `
+    git config --system --add safe.directory C:/src; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 USER ContainerUser
 CMD ["C:\\Tools\\node\\pnpm.cmd", "run", "test:engineering"]
