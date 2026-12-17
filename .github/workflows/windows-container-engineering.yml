@@ -69,7 +69,7 @@ jobs:
         run: |
           $ctx = Join-Path $env:RUNNER_TEMP 'zcode-ci-context'
           if (Test-Path $ctx) { Remove-Item -Recurse -Force $ctx }
-          robocopy . $ctx /E /XD .git node_modules .turbo .cache dogfood-output /XF .dockerignore *.log /NFL /NDL /NJH /NJS /NP
+          robocopy . $ctx /E /XD node_modules .turbo .cache dogfood-output /XF .dockerignore *.log /NFL /NDL /NJH /NJS /NP
           if ($LASTEXITCODE -ge 8) { exit 1 }
           docker build --isolation process --no-cache --pull --tag zcode-windows-engineering --file scripts/ci/windows-container/Dockerfile $ctx
       - name: Verify toolchain and non-admin identity
