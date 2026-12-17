@@ -50,12 +50,13 @@ jobs:
           # The macro File's the helper exe: the path must EXIST for makensis.
           # The real helper is a build artifact; a placeholder satisfies the
           # compile-time File while the test never executes its logic.
-          # A minimal real PE that exits 0 (the macro branches on the helper's
+          # A minimal real exe that exits 0 (the macro branches on the helper's
           # exit code and expects it to succeed when no process holds the dir).
-          $noop = @'
-          public static class NoopHelper { public static int Main(string[] args) { return 0; } }
-          '@
-          Add-Type -TypeDefinition $noop -OutputAssembly 'packages/desktop/process-helper-staged.exe' -OutputType ConsoleApplication
+          # pwsh 7 cannot emit an exe; Windows PowerShell 5.1 (in the image) can.
+          $noopCs = 'packages/desktop/process-helper-noop.cs'
+          Set-Content -Path $noopCs -Encoding ASCII -Value 'public static class NoopHelper { public static int Main(string[] args) { return 0; } }'
+          powershell.exe -NoProfile -Command "Add-Type -TypeDefinition (Get-Content -Raw '$noopCs') -OutputAssembly 'packages/desktop/process-helper-staged.exe' -OutputType ConsoleApplication"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path 'packages/desktop/process-helper-staged.exe')) { throw 'noop helper build failed' }
           # The preserve-files fixture script also File's the helper at its
           # production path; stage a placeholder there too (the real helper
           # is a build artifact). The macro's !error still proves the
