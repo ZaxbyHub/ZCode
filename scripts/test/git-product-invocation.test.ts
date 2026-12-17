@@ -78,7 +78,10 @@ describe("产品 Git 子进程不执行仓库配置的外部命令", () => {
         "",
       ].join("\n"),
     );
-    payloadCommand = (channel: string) => `"${process.execPath}" "${payloadPath}" ${channel}`;
+    // Forward slashes: git parses a backslash inside a quoted config value as an
+    // escape, so a raw Windows path makes the generated gitconfig invalid.
+    const posix = (value: string) => value.replaceAll("\\", "/");
+    payloadCommand = (channel: string) => `"${posix(process.execPath)}" "${posix(payloadPath)}" ${channel}`;
 
     await mkdir(repo);
     await git(["init", "-q"]);
